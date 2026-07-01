@@ -12,36 +12,37 @@
     --brand:#12b866;--brand-dim:#0a6b3c;   /* verde SOLO para estado "disponible" (semáforo) */
     --blue:#3b9dff;--amber:#f5b301;--red:#ff5a5a;--chip:#20242b;
   }
-  *{box-sizing:border-box}
-  body{margin:0;background:var(--bg);color:var(--ink);
+  *{box-sizing:border-box;min-width:0}
+  html{overflow-x:hidden}
+  body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:10px 12px;
     padding:14px 20px;background:#1b1d22;border-bottom:3px solid var(--tsoft);flex-wrap:wrap}
-  .logo{display:flex;align-items:center;gap:12px}
+  .logo{display:flex;align-items:center;gap:12px;min-width:fit-content}
   .logo .mark{display:inline-flex;align-items:center;gap:1px;font-weight:800;font-size:20px;letter-spacing:.5px;color:#fff}
   .logo .mark .tri{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;
     border-left:12px solid var(--tsoft);margin-left:3px}
   .logo b{font-size:16px;letter-spacing:.3px}
   .logo .sub{display:block;font-size:11px;color:var(--muted);font-weight:400}
-  .demo-chip{background:#2a1c05;color:var(--amber);border:1px solid #4a3405;
+  .demo-chip{background:#2a1c05;color:var(--amber);border:1px solid #4a3405;white-space:nowrap;
     padding:5px 12px;border-radius:999px;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase}
-  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;white-space:nowrap}
 
-  .wrap{max-width:1120px;margin:0 auto;padding:20px}
-  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .wrap{max-width:1120px;margin:0 auto;padding:20px;overflow-x:hidden}
+  .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin-bottom:18px}
   .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-  .kpi .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .kpi .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
   .kpi .val{font-size:26px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
-  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;flex:none}
   .dot.g{background:var(--brand)} .dot.b{background:var(--blue)}
   .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
 
   .grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
   .section-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px}
 
-  .stations{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .stations{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
   .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden}
-  .card .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .card .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;gap:8px}
   .card .name{font-weight:700;font-size:15px}
   .card .loc{font-size:12px;color:var(--muted);margin-top:2px}
   .status{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
@@ -82,12 +83,18 @@
   .legend .m{margin-right:2px}
 
   .banner{background:#1b1d22;border:1px solid var(--line);border-left:4px solid var(--tsoft);border-radius:14px;
-    padding:13px 16px;margin-bottom:18px;font-size:13.5px;color:#c9ced6;display:flex;gap:10px;align-items:center}
+    padding:13px 16px;margin-bottom:18px;font-size:13.5px;color:#c9ced6;display:flex;gap:10px;align-items:flex-start}
   .banner b{color:#fff}
   .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.7}
 
-  @media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
-    .stations{grid-template-columns:1fr}.logpanel{position:static}}
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.logpanel{position:static}}
+  @media(max-width:480px){
+    .wrap{padding:14px}
+    .topbar{padding:12px 14px}
+    .logo .sub{display:none}
+    .kpi .val{font-size:22px}
+    .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
 </style>
 </head>
 <body>
