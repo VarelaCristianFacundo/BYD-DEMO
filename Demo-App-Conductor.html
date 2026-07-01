@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSOFT · App de Conductor — Demo BYD</title>
+<style>
+  :root{
+    /* chrome TSOFT */
+    --bg:#0e1013;--chrome:#1b1d22;--muted-d:#9aa0aa;
+    --tsoft:#e2231a;--tsoft-dim:#b81d24;
+    /* app BYD (contenido dentro del teléfono) */
+    --byd:#0aa0e6;--byd-dk:#0b7fc4;--byd-soft:#e8f6fd;
+    --ink:#1c2530;--muted:#6b7480;--line:#e6e9ee;
+    --app-bg:#ffffff;--app-2:#f3f5f8;
+    --ok:#12b866;--ok-soft:#e6f8ef;    /* verde SOLO estado disponible */
+    --amber:#f5a201;--amber-soft:#fff4e0;--red:#e5484d;--red-soft:#fdecec;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:#eceef2;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+
+  /* ---------- icon system ---------- */
+  .ic{display:inline-flex;align-items:center;justify-content:center;line-height:0;flex:none}
+  .ic svg{width:1em;height:1em;display:block}
+
+  /* ---------- chrome / topbar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 22px;background:var(--chrome);border-bottom:3px solid var(--tsoft);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{display:inline-flex;align-items:center;gap:1px;font-weight:800;font-size:20px;letter-spacing:.5px;color:#fff}
+  .logo .mark .tri{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;
+    border-left:12px solid var(--tsoft);margin-left:3px}
+  .logo b{font-size:15px;letter-spacing:.3px}
+  .logo .sub{display:block;font-size:11px;color:var(--muted-d);font-weight:400}
+  .demo-chip{display:inline-flex;align-items:center;gap:7px;background:#2a1c05;color:var(--amber);border:1px solid #4a3405;
+    padding:5px 12px;border-radius:999px;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase}
+  .demo-chip .d{width:7px;height:7px;border-radius:50%;background:var(--amber)}
+
+  .stage{display:grid;grid-template-columns:auto 360px;gap:34px;justify-content:center;
+    max-width:1140px;margin:0 auto;padding:30px 22px 60px;align-items:start}
+
+  /* ---------- phone ---------- */
+  .phone{position:relative;width:392px;height:812px;background:#000;border-radius:52px;
+    padding:13px;box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 0 2px #2a2e35;flex:none;margin:0 auto}
+  .screen{position:relative;width:100%;height:100%;background:var(--app-bg);border-radius:40px;overflow:hidden;
+    display:flex;flex-direction:column}
+  .notch{position:absolute;top:0;left:50%;transform:translateX(-50%);width:150px;height:26px;
+    background:#000;border-radius:0 0 18px 18px;z-index:60}
+  .statusbar{display:flex;justify-content:space-between;align-items:center;padding:12px 26px 4px;
+    font-size:13px;font-weight:600;color:var(--ink);flex:none;z-index:55}
+  .statusbar .icons{display:flex;align-items:center;gap:6px;font-size:15px}
+
+  /* app views container */
+  .views{position:relative;flex:1;overflow:hidden}
+  .view{position:absolute;inset:0;display:none;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .view.active{display:flex}
+  .view::-webkit-scrollbar{width:0}
+
+  /* generic app header */
+  .appbar{display:flex;align-items:center;gap:10px;padding:6px 16px 12px;flex:none}
+  .appbar h2{font-size:19px;margin:0;color:var(--ink);font-weight:700;display:flex;align-items:center;gap:8px}
+  .searchrow{margin:0 16px 10px;display:flex;gap:8px}
+  .search{flex:1;display:flex;align-items:center;gap:9px;background:var(--app-2);border-radius:12px;
+    padding:11px 13px;color:var(--muted);font-size:14px}
+  .search .ic{font-size:17px;color:var(--muted)}
+  .iconbtn{background:var(--app-2);border:none;border-radius:12px;padding:0 13px;color:var(--ink);
+    font-size:13px;font-weight:600;display:flex;align-items:center;gap:7px;cursor:pointer}
+  .iconbtn .ic{font-size:16px}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:0 16px 12px;flex:none}
+  .chips::-webkit-scrollbar{height:0}
+  .chip{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;border:1px solid var(--line);
+    background:#fff;color:var(--ink);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:600;cursor:pointer}
+  .chip.active{background:var(--byd);border-color:var(--byd);color:#fff}
+  .chip.new{border-color:var(--tsoft);color:var(--tsoft)}
+  .chip.new .ic{font-size:13px}
+  .chip.new.active{background:var(--tsoft);border-color:var(--tsoft);color:#fff}
+
+  /* ---------- MAP ---------- */
+  .map{position:relative;flex:1;min-height:300px;overflow:hidden;background:#e9edf1}
+  .map .roads{position:absolute;inset:-40px;background:
+    repeating-linear-gradient(35deg, #dfe4ea 0 3px, transparent 3px 46px),
+    repeating-linear-gradient(-58deg,#dfe4ea 0 3px, transparent 3px 60px),
+    repeating-linear-gradient(35deg, #eef1f5 0 12px, transparent 12px 46px);}
+  .map .river{position:absolute;right:-30px;top:-30px;width:230px;height:900px;transform:rotate(24deg);
+    background:linear-gradient(90deg,#cfe6f2,#bfe0f0);opacity:.9;filter:blur(.3px)}
+  .map .park{position:absolute;left:30px;bottom:150px;width:120px;height:100px;border-radius:40% 50% 45% 55%;
+    background:#d6ecd6}
+  .maplabel{position:absolute;font-size:11px;color:#8a929c;font-weight:600;transform:rotate(-4deg)}
+
+  .pin{position:absolute;transform:translate(-50%,-100%);cursor:pointer;z-index:5;border:none;background:none;padding:0}
+  .pin .body{width:34px;height:34px;border-radius:50% 50% 50% 4px;transform:rotate(45deg);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+  .pin .body .ic{transform:rotate(-45deg);color:#fff;font-size:16px}
+  .pin.avail .body{background:var(--ok)} .pin.busy .body{background:var(--byd)}
+  .pin.fault .body{background:var(--red)} .pin.roam .body{background:#6b39c4}
+  .pin.sel .body{outline:3px solid #fff; box-shadow:0 0 0 3px var(--byd),0 6px 14px rgba(0,0,0,.3)}
+  .me{position:absolute;left:44%;top:56%;transform:translate(-50%,-50%);z-index:4}
+  .me .halo{width:44px;height:44px;border-radius:50%;background:rgba(10,160,230,.25);
+    display:flex;align-items:center;justify-content:center;animation:pulse 2s infinite}
+  .me .core{width:16px;height:16px;border-radius:50%;background:var(--byd);border:3px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  @keyframes pulse{0%{transform:scale(.8);opacity:.9}70%{transform:scale(1.4);opacity:0}100%{opacity:0}}
+
+  /* bottom sheet list on map */
+  .sheet{background:#fff;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(0,0,0,.10);
+    padding:8px 0 4px;flex:none;max-height:262px;overflow-y:auto}
+  .sheet .grip{width:40px;height:5px;border-radius:3px;background:#d7dbe1;margin:6px auto 8px}
+  .sheet h4{margin:0 16px 6px;font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .stn{display:flex;align-items:center;gap:12px;padding:11px 16px;border-top:1px solid var(--line);cursor:pointer}
+  .stn:first-of-type{border-top:none}
+  .stn .ico{width:40px;height:40px;border-radius:12px;background:var(--byd-soft);color:var(--byd-dk);
+    display:flex;align-items:center;justify-content:center;font-size:19px;flex:none}
+  .stn .nm{font-weight:700;font-size:14px;color:var(--ink)}
+  .stn .meta{font-size:12px;color:var(--muted);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .stn .r{margin-left:auto;text-align:right;flex:none}
+  .stn .dist{font-size:12px;color:var(--muted)}
+  .pillstate{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;padding:3px 8px;border-radius:999px;white-space:nowrap}
+  .pillstate .ic{font-size:11px}
+  .st-ok{background:var(--ok-soft);color:#0a8a4a}
+  .st-busy{background:var(--byd-soft);color:var(--byd-dk)}
+  .st-fault{background:var(--red-soft);color:var(--red)}
+  .st-soon{background:var(--amber-soft);color:#a06a00}
+
+  /* ---------- station detail ---------- */
+  .overlay{position:absolute;inset:0;background:rgba(12,18,26,.45);z-index:70;display:none;
+    align-items:flex-end}
+  .overlay.active{display:flex}
+  .modal{background:#fff;width:100%;border-radius:22px 22px 0 0;padding:16px 18px 20px;max-height:88%;overflow-y:auto;position:relative}
+  .modal .grip{width:40px;height:5px;border-radius:3px;background:#d7dbe1;margin:0 auto 12px}
+  .modal .x{position:absolute;right:14px;top:12px}
+  .dh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}
+  .dh .t{font-size:19px;font-weight:800;color:var(--ink)}
+  .dh .s{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .drow{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .drow .k{color:var(--muted);width:104px;display:flex;align-items:center;gap:9px;flex:none}
+  .drow .k .ic{font-size:16px;color:var(--muted)}
+  .drow .v{color:var(--ink);font-weight:600;display:flex;align-items:center;gap:6px}
+  .drow .v small{font-weight:400;color:var(--muted)}
+  .tag{display:inline-block;background:var(--byd-soft);color:var(--byd-dk);border-radius:8px;padding:3px 9px;font-size:12px;font-weight:700}
+
+  .actions{display:flex;gap:10px;margin-top:16px}
+  .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;border:none;border-radius:14px;
+    padding:14px;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .btn .ic{font-size:17px}
+  .btn.primary{background:var(--byd);color:#fff}
+  .btn.ghost{background:#fff;color:var(--byd-dk);border:1.5px solid var(--byd)}
+  .btn.red{background:var(--tsoft);color:#fff}
+  .btn.block{width:100%;flex:none}
+  .btn:active{transform:translateY(1px)}
+
+  /* TSOFT improvement badge + callout */
+  .tsoft-badge{display:inline-flex;align-items:center;gap:4px;background:var(--tsoft);color:#fff;
+    border-radius:999px;padding:2px 8px;font-size:10.5px;font-weight:800;letter-spacing:.3px;vertical-align:middle}
+  .tsoft-badge .ic{font-size:10px}
+  .tsoft-note{border:1px dashed var(--tsoft);background:#fdecec;border-radius:12px;
+    padding:10px 12px;font-size:12.5px;color:#7a1a16;margin:12px 0 0;display:flex;gap:9px;align-items:flex-start}
+  .tsoft-note .ic{font-size:17px;color:var(--tsoft);margin-top:1px}
+  .tsoft-note b{color:var(--tsoft-dim)}
+
+  /* ---------- generic content blocks ---------- */
+  .pad{padding:0 16px 20px}
+  .cardbox{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:12px}
+  .cardbox.hi{border-color:var(--tsoft);box-shadow:0 0 0 1px var(--tsoft-dim) inset}
+  .cardbox h3{margin:0 0 4px;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:8px;justify-content:space-between}
+  .cardbox h3 .lbl{display:flex;align-items:center;gap:7px}
+  .cardbox p{margin:4px 0 0;font-size:13px;color:var(--muted);line-height:1.5}
+  .big2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:var(--app-2);border-radius:14px;padding:14px}
+  .stat .n{font-size:22px;font-weight:800;color:var(--ink)}
+  .stat .n .u{font-size:13px;color:var(--muted);font-weight:600}
+  .stat .l{font-size:12px;color:var(--muted);margin-top:2px}
+
+  /* live charging */
+  .ring{width:180px;height:180px;margin:6px auto 4px;border-radius:50%;
+    background:conic-gradient(var(--byd) var(--p,0%), #e6edf3 0);display:flex;align-items:center;justify-content:center}
+  .ring .inner{width:142px;height:142px;border-radius:50%;background:#fff;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .ring .pc{font-size:34px;font-weight:800;color:var(--ink);line-height:1}
+  .ring .sub{font-size:12px;color:var(--muted);margin-top:2px}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .kv .k{color:var(--muted);display:flex;align-items:center;gap:9px}
+  .kv .k .ic{font-size:16px;color:var(--muted)}
+  .kv .v{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:6px}
+
+  /* battery slider (rutas / smart) */
+  .slider{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:#e0e5eb;outline:none;margin:10px 0}
+  .slider::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--byd);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+  .field{background:var(--app-2);border-radius:12px;padding:13px;font-size:14px;color:var(--ink);margin-bottom:10px;display:flex;align-items:center;gap:11px}
+  .field .ic{font-size:17px;color:var(--byd)}
+
+  .route-stop{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+  .route-stop .tl{display:flex;flex-direction:column;align-items:center;padding-top:4px}
+  .route-stop .tl .d{width:12px;height:12px;border-radius:50%;background:var(--byd)}
+  .route-stop .tl .line{width:2px;flex:1;min-height:26px;background:var(--line);margin:2px 0}
+  .route-stop.charge .tl .d{background:var(--ok)}
+  .route-stop .ttl{font-weight:700;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .route-stop .ttl .ic{font-size:15px;color:var(--ok)}
+
+  /* fleet */
+  .veh{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .veh .av{width:42px;height:42px;border-radius:12px;background:var(--byd-soft);color:var(--byd-dk);display:flex;align-items:center;justify-content:center;font-size:21px;flex:none}
+  .veh .nm{font-weight:700;font-size:14px;color:var(--ink)}
+  .veh .sub{font-size:12px;color:var(--muted)}
+  .batt{width:64px;height:10px;border-radius:3px;background:#e6edf3;overflow:hidden;margin-top:5px}
+  .batt > i{display:block;height:100%;background:var(--ok)}
+  .veh .r{margin-left:auto;text-align:right}
+  .veh .r .kwh{font-weight:700;color:var(--ink);font-size:14px}
+  .veh .r .lbl{font-size:11px;color:var(--muted)}
+
+  /* roaming networks */
+  .net{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
+  .net .lg{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:12px;color:#fff;flex:none}
+  .net .nm{font-weight:700;font-size:14px;color:var(--ink)}
+  .net .sub{font-size:12px;color:var(--muted)}
+  .net .ok{margin-left:auto;color:var(--ok);font-weight:700;font-size:12.5px;display:flex;align-items:center;gap:5px}
+  .net .ok .ic{font-size:15px}
+
+  /* ---------- bottom nav ---------- */
+  .nav{flex:none;display:flex;align-items:flex-end;justify-content:space-around;
+    background:#fff;border-top:1px solid var(--line);padding:8px 6px 14px;position:relative}
+  .nav button{background:none;border:none;cursor:pointer;font-family:inherit;color:var(--muted);
+    font-size:10.5px;display:flex;flex-direction:column;align-items:center;gap:4px;flex:1;font-weight:600}
+  .nav button .i{font-size:21px}
+  .nav button.on{color:var(--byd)}
+  .nav .fab{transform:translateY(-16px)}
+  .nav .fab .circle{width:58px;height:58px;border-radius:50%;background:var(--byd);color:#fff;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;
+    box-shadow:0 8px 18px rgba(10,160,230,.5);line-height:1.2;gap:1px}
+  .nav .fab .circle .i{font-size:20px}
+
+  .toast{position:absolute;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);
+    background:#1c2530;color:#fff;padding:11px 16px;border-radius:12px;font-size:13px;font-weight:600;
+    opacity:0;transition:.3s;z-index:80;max-width:88%;text-align:center;pointer-events:none;
+    display:flex;align-items:center;gap:8px}
+  .toast .ic{font-size:16px;color:#5bd6a0}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- side panel (para la reunión) ---------- */
+  .side{position:sticky;top:24px}
+  .side h1{font-size:17px;margin:0 0 4px;color:#fff}
+  .side .lede{font-size:13px;color:var(--muted-d);margin:0 0 18px;line-height:1.6}
+  .imp{background:var(--chrome);border:1px solid #2a2e35;border-left:3px solid var(--tsoft);
+    border-radius:12px;padding:13px 15px;margin-bottom:12px;cursor:pointer;transition:.15s}
+  .imp:hover{border-left-color:#fff;transform:translateX(2px)}
+  .imp .h{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14px;color:#fff}
+  .imp .h .n{width:24px;height:24px;border-radius:7px;background:var(--tsoft);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex:none}
+  .imp p{margin:7px 0 0;font-size:12.5px;color:var(--muted-d);line-height:1.55}
+  .imp .go{font-size:11.5px;color:var(--byd);font-weight:700;margin-top:7px;display:inline-flex;align-items:center;gap:5px}
+  .imp .go .ic{font-size:13px}
+  .side .foot{font-size:11.5px;color:#5f6771;margin-top:16px;line-height:1.6}
+
+  @media(max-width:900px){
+    .stage{grid-template-columns:1fr;gap:26px}
+    .side{position:static;order:2}
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="mark">TSOFT<span class="tri"></span></div>
+    <div><b>Charge · App de conductor</b><span class="sub">Experiencia de recarga para la red BYD</span></div>
+  </div>
+  <span class="demo-chip"><span class="d"></span>Demo · concepto · datos simulados</span>
+</div>
+
+<div class="stage">
+
+  <!-- ===================== PHONE ===================== -->
+  <div class="phone">
+    <div class="notch"></div>
+    <div class="screen">
+      <div class="statusbar">
+        <span>19:02</span>
+        <span class="icons">
+          <span class="ic" data-ic="signal"></span>
+          <span class="ic" data-ic="wifi"></span>
+          <span class="ic" data-ic="battery"></span>
+        </span>
+      </div>
+
+      <div class="views" id="views">
+
+        <!-- ---------- ESTACIONES / MAPA ---------- -->
+        <div class="view active" id="v-estaciones">
+          <div class="searchrow">
+            <div class="search"><span class="ic" data-ic="search"></span> Buscar dirección o estación</div>
+            <button class="iconbtn"><span class="ic" data-ic="filter"></span> Filtrar</button>
+          </div>
+          <div class="chips">
+            <div class="chip active">Cercanas</div>
+            <div class="chip">Carga rápida</div>
+            <div class="chip">Disponibles</div>
+            <div class="chip new"><span class="ic" data-ic="clock"></span> Reservables</div>
+            <div class="chip new"><span class="ic" data-ic="repeat"></span> Red asociada</div>
+          </div>
+
+          <div class="map" id="map">
+            <div class="roads"></div>
+            <div class="river"></div>
+            <div class="park"></div>
+            <div class="maplabel" style="left:18%;top:20%">Retiro</div>
+            <div class="maplabel" style="left:55%;top:14%">Catalinas</div>
+            <div class="maplabel" style="left:60%;top:64%">Puerto Madero</div>
+            <div class="maplabel" style="left:16%;top:70%">Recoleta</div>
+
+            <div class="me"><div class="halo"><div class="core"></div></div></div>
+            <!-- pins injected by JS -->
+          </div>
+
+          <div class="sheet" id="sheet">
+            <div class="grip"></div>
+            <h4>Estaciones cercanas</h4>
+            <!-- station rows injected by JS -->
+          </div>
+        </div>
+
+        <!-- ---------- RUTAS ---------- -->
+        <div class="view" id="v-rutas">
+          <div class="appbar"><h2>Planificar viaje</h2></div>
+          <div class="pad">
+            <div class="field"><span class="ic" data-ic="circle-dot"></span> Origen · Torre BYD, Catalinas</div>
+            <div class="field"><span class="ic" data-ic="flag"></span> Destino · Cariló, Buenos Aires</div>
+
+            <div class="cardbox">
+              <h3><span class="lbl">Vehículo</span> <span class="tag">BYD Dolphin</span></h3>
+              <p>Autonomía estimada 320 km · consumo real según tu historial.</p>
+            </div>
+
+            <div style="font-size:13px;color:var(--ink);font-weight:600;margin:4px 0 2px">
+              Batería al inicio del viaje: <span id="battv" style="color:var(--byd);font-weight:800">57%</span>
+            </div>
+            <input type="range" min="5" max="100" value="57" class="slider" id="batt" oninput="document.getElementById('battv').textContent=this.value+'%'">
+
+            <div class="cardbox hi">
+              <h3><span class="lbl">Ruta planificada</span> <span class="tsoft-badge"><span class="ic" data-ic="spark"></span> TSOFT</span></h3>
+              <p>1 parada de carga sugerida · +22 min · llegás con 18% de margen.
+                 Elegimos la estación por <b>disponibilidad predictiva</b> y <b>tarifa</b>, no solo por distancia.</p>
+            </div>
+
+            <div style="margin-top:6px">
+              <div class="route-stop"><div class="tl"><div class="d"></div><div class="line"></div></div>
+                <div><div class="ttl">Torre BYD · Catalinas</div>
+                <div style="font-size:12px;color:var(--muted)">Salida 09:00 · batería 57%</div></div></div>
+
+              <div class="route-stop charge"><div class="tl"><div class="d"></div><div class="line"></div></div>
+                <div><div class="ttl"><span class="ic" data-ic="zap"></span> Parada · Ruta 2, km 165 <span class="pillstate st-ok">se libera 09:58</span></div>
+                <div style="font-size:12px;color:var(--muted)">DC 120 kW · 18 min de carga · llega al 82%</div></div></div>
+
+              <div class="route-stop"><div class="tl"><div class="d"></div></div>
+                <div><div class="ttl">Cariló</div>
+                <div style="font-size:12px;color:var(--muted)">Llegada 12:40 · batería 18%</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- CARGAR (smart + live) ---------- -->
+        <div class="view" id="v-cargar">
+          <!-- estado: sin carga -> smart schedule -->
+          <div id="cargar-idle">
+            <div class="appbar"><h2>Cargar</h2></div>
+            <div class="pad">
+              <div class="cardbox">
+                <h3><span class="lbl">Iniciá una carga</span></h3>
+                <p>Escaneá el QR del cargador o elegí una estación en el mapa para empezar ahora.</p>
+                <div class="actions">
+                  <button class="btn ghost" onclick="go('estaciones')"><span class="ic" data-ic="map-pin"></span> Ver mapa</button>
+                  <button class="btn primary" onclick="startCharge()"><span class="ic" data-ic="play"></span> Iniciar ahora</button>
+                </div>
+              </div>
+
+              <div class="cardbox hi">
+                <h3><span class="lbl">Carga inteligente</span> <span class="tsoft-badge"><span class="ic" data-ic="spark"></span> TSOFT</span></h3>
+                <p>Programá la carga en la <b>franja más económica</b>. La plataforma reparte la energía entre cargadores (smart charging OCPP) y respeta tu hora de salida.</p>
+                <div style="font-size:13px;color:var(--ink);font-weight:600;margin:12px 0 2px">Listo para las
+                  <span style="color:var(--byd);font-weight:800">08:00</span> · objetivo <span id="tgtv" style="color:var(--byd);font-weight:800">80%</span></div>
+                <input type="range" min="40" max="100" value="80" class="slider" oninput="document.getElementById('tgtv').textContent=this.value+'%'">
+                <div class="big2" style="margin-top:6px">
+                  <div class="stat"><div class="n">$ 320<span class="u"> /kWh</span></div><div class="l">franja 00–06 h (programada)</div></div>
+                  <div class="stat"><div class="n">$ 510<span class="u"> /kWh</span></div><div class="l">ahora (hora pico)</div></div>
+                </div>
+                <div class="tsoft-note"><span class="ic" data-ic="lightbulb"></span><div>Ahorro estimado <b>~37%</b> cargando de madrugada, sin que el conductor tenga que estar pendiente.</div></div>
+                <button class="btn red block" style="margin-top:14px" onclick="toast('Carga programada para las 08:00 en franja económica')"><span class="ic" data-ic="clock"></span> Programar carga</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- estado: cargando -> live -->
+          <div id="cargar-live" style="display:none">
+            <div class="appbar"><h2>Cargando…</h2></div>
+            <div class="pad">
+              <div class="ring" id="ring"><div class="inner">
+                <div class="pc" id="ring-pc">0%</div><div class="sub">batería</div>
+              </div></div>
+              <p style="text-align:center;font-size:13px;color:var(--muted);margin:0 0 12px">
+                Torre BYD · Catalinas · DC 120 kW · iniciada 19:02</p>
+
+              <div class="cardbox" style="padding:4px 16px">
+                <div class="kv"><span class="k"><span class="ic" data-ic="zap"></span> Energía cargada</span><span class="v"><span id="l-kwh">0.0</span> kWh</span></div>
+                <div class="kv"><span class="k"><span class="ic" data-ic="clock"></span> Duración</span><span class="v"><span id="l-min">0</span> min</span></div>
+                <div class="kv"><span class="k"><span class="ic" data-ic="dollar"></span> Costo actual</span><span class="v"><span id="l-cost">0</span></span></div>
+                <div class="kv" style="border:none"><span class="k"><span class="ic" data-ic="leaf"></span> CO₂ evitado</span><span class="v" style="color:var(--ok)"><span id="l-co2">0.0</span> kg</span></div>
+              </div>
+
+              <div class="tsoft-note"><span class="ic" data-ic="zap"></span><div><b>Franja económica activa</b> — la plataforma modula la potencia según la demanda de la red (smart charging OCPP 1.6J).</div></div>
+
+              <button class="btn primary block" style="margin-top:14px" onclick="stopCharge()"><span class="ic" data-ic="square"></span> Finalizar carga</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ---------- VEHÍCULOS ---------- -->
+        <div class="view" id="v-veiculos">
+          <div class="appbar"><h2>Mis vehículos</h2></div>
+          <div class="pad">
+            <p style="margin:-4px 0 12px;font-size:13px;color:var(--muted)">Agregá tu BYD para calcular autonomía real y planificar rutas.</p>
+
+            <div class="cardbox">
+              <h3><span class="lbl"><span class="ic" data-ic="car"></span> BYD Dolphin</span> <span class="tag">Predeterminado</span></h3>
+              <p>Patente AB 123 CD · enchufe CCS2</p>
+              <div class="kv" style="border:none;padding:12px 0 6px"><span class="k">Batería actual</span><span class="v" style="color:var(--ok)">72%</span></div>
+              <div class="batt" style="width:100%"><i style="width:72%"></i></div>
+              <div class="big2" style="margin-top:14px">
+                <div class="stat"><div class="n">230<span class="u"> km</span></div><div class="l">autonomía estimada</div></div>
+                <div class="stat"><div class="n">15,6<span class="u"> kWh/100km</span></div><div class="l">consumo promedio</div></div>
+              </div>
+            </div>
+
+            <div class="cardbox">
+              <h3><span class="lbl"><span class="ic" data-ic="car"></span> BYD Song Plus</span></h3>
+              <p>Patente AC 456 EF · enchufe CCS2</p>
+              <div class="kv" style="border:none;padding:12px 0 6px"><span class="k">Batería actual</span><span class="v" style="color:var(--ok)">88%</span></div>
+              <div class="batt" style="width:100%"><i style="width:88%"></i></div>
+            </div>
+
+            <button class="btn ghost block" onclick="toast('Agregar un nuevo vehículo')"><span class="ic" data-ic="plus"></span> Agregar vehículo</button>
+          </div>
+        </div>
+
+        <!-- ---------- PERFIL / BILLETERA / ROAMING ---------- -->
+        <div class="view" id="v-perfil">
+          <div class="appbar"><h2>Mi cuenta</h2></div>
+          <div class="pad">
+            <div class="big2">
+              <div class="stat"><div class="n">105,6<span class="u"> kWh</span></div><div class="l">cargados este mes</div></div>
+              <div class="stat"><div class="n" style="color:var(--ok)">24,4<span class="u"> kg</span></div><div class="l">CO₂ evitado</div></div>
+            </div>
+
+            <div class="cardbox" style="margin-top:12px">
+              <h3><span class="lbl"><span class="ic" data-ic="wallet"></span> Billetera</span> <span class="tag">$ 1.850</span></h3>
+              <p>Cargá saldo y pagá tus recargas en toda la red.</p>
+              <div class="actions">
+                <button class="btn ghost" onclick="toast('Mercado Pago · $ 5.000 agregados')">Mercado Pago</button>
+                <button class="btn ghost" onclick="toast('Tarjeta guardada lista')"><span class="ic" data-ic="credit-card"></span> Tarjeta</button>
+              </div>
+              <div class="tsoft-note" style="margin-top:12px"><span class="ic" data-ic="credit-card"></span><div><b>Localizado para Argentina</b> — Mercado Pago, tarjeta y transferencia (no solo Pix). <span class="tsoft-badge"><span class="ic" data-ic="spark"></span> TSOFT</span></div></div>
+            </div>
+
+            <div class="cardbox hi">
+              <h3><span class="lbl"><span class="ic" data-ic="repeat"></span> Redes asociadas · roaming</span> <span class="tsoft-badge"><span class="ic" data-ic="spark"></span> TSOFT</span></h3>
+              <p>Una sola app y una sola billetera para cargar también en redes de terceros (eMSP).</p>
+              <div style="margin-top:6px">
+                <div class="net"><div class="lg" style="background:#0aa0e6">BYD</div><div><div class="nm">Red BYD</div><div class="sub">Propia · 74 estaciones</div></div><div class="ok"><span class="ic" data-ic="check"></span> incluida</div></div>
+                <div class="net"><div class="lg" style="background:#6b39c4">YPF</div><div><div class="nm">YPF Ruta</div><div class="sub">Asociada · roaming</div></div><div class="ok"><span class="ic" data-ic="check"></span> activa</div></div>
+                <div class="net" style="border:none"><div class="lg" style="background:#e2231a">EN</div><div><div class="nm">Enel X Way</div><div class="sub">Asociada · roaming</div></div><div class="ok"><span class="ic" data-ic="check"></span> activa</div></div>
+              </div>
+            </div>
+
+            <div class="cardbox">
+              <h3><span class="lbl"><span class="ic" data-ic="activity"></span> Estado de la red</span></h3>
+              <div class="kv" style="padding:8px 0"><span class="k">Uptime (30 días)</span><span class="v" style="color:var(--ok)">99,4%</span></div>
+              <div class="kv" style="padding:8px 0;border:none"><span class="k">Estaciones operativas</span><span class="v">71 / 74</span></div>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /views -->
+
+      <!-- station detail overlay -->
+      <div class="overlay" id="detalle">
+        <div class="modal">
+          <div class="grip"></div>
+          <button class="iconbtn x" onclick="closeDetalle()"><span class="ic" data-ic="x"></span></button>
+          <div class="dh">
+            <div><div class="t" id="d-name">—</div><div class="s" id="d-loc">—</div></div>
+          </div>
+          <div id="d-body"></div>
+          <div class="actions" id="d-actions"></div>
+        </div>
+      </div>
+
+      <div class="toast" id="toast"></div>
+
+      <!-- bottom nav -->
+      <div class="nav">
+        <button data-t="estaciones" class="on" onclick="go('estaciones')"><span class="i ic" data-ic="map-pin"></span>Estaciones</button>
+        <button data-t="rutas" onclick="go('rutas')"><span class="i ic" data-ic="compass"></span>Rutas</button>
+        <button data-t="cargar" class="fab" onclick="go('cargar')"><span class="circle"><span class="i ic" data-ic="zap"></span>Cargar</span></button>
+        <button data-t="veiculos" onclick="go('veiculos')"><span class="i ic" data-ic="car"></span>Vehículos</button>
+        <button data-t="perfil" onclick="go('perfil')"><span class="i ic" data-ic="user"></span>Perfil</button>
+      </div>
+
+    </div><!-- /screen -->
+  </div><!-- /phone -->
+
+  <!-- ===================== SIDE PANEL ===================== -->
+  <aside class="side">
+    <h1>App de conductor — versión TSOFT</h1>
+    <p class="lede">Misma experiencia que la BYD Recharge que ya conocen (mapa, estaciones, carga en vivo, pagos)…
+      con <b style="color:#fff">3 diferenciales</b> encima. Tocá cada uno para verlo en el teléfono.</p>
+
+    <div class="imp" onclick="go('estaciones');highlightPin()">
+      <div class="h"><span class="n">1</span> Disponibilidad predictiva</div>
+      <p>No solo “libre/ocupado”: mostramos <b>“se libera en ~12 min”</b> y reserva con garantía, usando la telemetría OCPP en vivo.</p>
+      <span class="go">Ver en Estaciones <span class="ic" data-ic="arrow-right"></span></span>
+    </div>
+    <div class="imp" onclick="go('cargar')">
+      <div class="h"><span class="n">2</span> Carga inteligente / tarifa</div>
+      <p>Programar la carga en la <b>franja más barata</b> y repartir energía entre cargadores (smart charging). Ahorro y menos estrés a la red.</p>
+      <span class="go">Ver en Cargar <span class="ic" data-ic="arrow-right"></span></span>
+    </div>
+    <div class="imp" onclick="go('perfil')">
+      <div class="h"><span class="n">3</span> Interoperabilidad / roaming</div>
+      <p>Una sola billetera para cargar en <b>redes de terceros</b> (eMSP) + monitoreo de <b>uptime/SLA</b> de la red.</p>
+      <span class="go">Ver en Perfil <span class="ic" data-ic="arrow-right"></span></span>
+    </div>
+
+    <p class="foot">Demo conceptual · datos simulados · sin relación oficial con BYD.<br>
+      El diferencial de fondo sigue siendo la <b style="color:#c9ced6">plataforma de gestión</b> (dashboard operador + OCPP) que administra todo esto.</p>
+  </aside>
+
+</div><!-- /stage -->
+
+<script>
+  // ---------- icon set (Lucide/Feather, MIT) ----------
+  const ICONS = {
+    search:'<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+    filter:'<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+    zap:'<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+    repeat:'<polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/>',
+    alert:'<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+    'map-pin':'<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+    compass:'<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+    car:'<path d="M14 16H9m10 0h3v-3.15a1 1 0 0 0-.84-.99L16 11l-2.7-3.6a1 1 0 0 0-.8-.4H5.24a2 2 0 0 0-1.8 1.1l-.8 1.63A6 6 0 0 0 2 12.42V16h2"/><circle cx="6.5" cy="16.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+    user:'<path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+    activity:'<polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/>',
+    clock:'<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    phone:'<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
+    dollar:'<line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',
+    'credit-card':'<rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/>',
+    wallet:'<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4z"/>',
+    play:'<polygon points="6 4 20 12 6 20 6 4"/>',
+    square:'<rect x="5" y="5" width="14" height="14" rx="2"/>',
+    navigation:'<polygon points="3 11 22 2 13 21 11 13 3 11"/>',
+    x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+    check:'<polyline points="20 6 9 17 4 12"/>',
+    bell:'<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+    flag:'<path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>',
+    battery:'<rect x="1" y="6" width="18" height="12" rx="2" ry="2"/><line x1="23" y1="13" x2="23" y2="11"/><rect x="3" y="8" width="12" height="8" rx="1" fill="currentColor" stroke="none"/>',
+    wifi:'<path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/>',
+    signal:'<line x1="4" y1="20" x2="4" y2="16"/><line x1="10" y1="20" x2="10" y2="12"/><line x1="16" y1="20" x2="16" y2="7"/>',
+    leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+    lightbulb:'<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+    'circle-dot':'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/>',
+    'arrow-right':'<line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>',
+    file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>',
+    plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z"/>',
+    spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor" stroke="none"/>',
+    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+  };
+  function svg(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em">${ICONS[name]||''}</svg>`;}
+  function ic(name){return `<span class="ic">${svg(name)}</span>`;}
+  function hydrate(root){ (root||document).querySelectorAll('[data-ic]').forEach(e=>{e.innerHTML=svg(e.dataset.ic);e.removeAttribute('data-ic');}); }
+
+  // ---------- navegación ----------
+  const views = {estaciones:'v-estaciones',rutas:'v-rutas',cargar:'v-cargar',veiculos:'v-veiculos',perfil:'v-perfil'};
+  function go(t){
+    Object.values(views).forEach(id=>document.getElementById(id).classList.remove('active'));
+    document.getElementById(views[t]).classList.add('active');
+    document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('on', b.dataset.t===t));
+    document.getElementById(views[t]).scrollTop = 0;
+  }
+
+  // ---------- estaciones ----------
+  const stations = [
+    {id:1,name:"Torre BYD · Catalinas",loc:"Cochera P1 · propia",x:57,y:34,state:"avail",power:"DC 120 kW",plug:"CCS2",price:"$ 480 /kWh",hours:"24 h",dist:"0,4 km",phone:"(11) 4000-1234",reservable:true,roam:false,eta:null},
+    {id:2,name:"Puerto Madero · Dique 3",loc:"Estacionamiento público",x:64,y:60,state:"busy",power:"DC 60 kW",plug:"CCS2 / Tipo 2",price:"$ 510 /kWh",hours:"07–23 h",dist:"1,2 km",phone:"(11) 4000-2200",reservable:true,roam:false,eta:12},
+    {id:3,name:"Retiro · Estación",loc:"Terminal · AC",x:22,y:24,state:"avail",power:"AC 22 kW",plug:"Tipo 2",price:"$ 390 /kWh",hours:"06–22 h",dist:"1,8 km",phone:"(11) 4000-3010",reservable:false,roam:false,eta:null},
+    {id:4,name:"YPF Ruta · Libertador",loc:"Red asociada (roaming)",x:40,y:46,state:"busy",power:"DC 90 kW",plug:"CCS2",price:"$ 540 /kWh",hours:"24 h",dist:"2,3 km",phone:"—",reservable:false,roam:true,eta:24},
+    {id:5,name:"Recoleta · Alcorta",loc:"Shopping · nivel -1",x:18,y:66,state:"fault",power:"DC 50 kW",plug:"CCS2",price:"$ 500 /kWh",hours:"10–22 h",dist:"2,9 km",phone:"(11) 4000-5500",reservable:false,roam:false,eta:null},
+  ];
+  const stByState = {avail:['pin avail','st-ok','Disponible'],busy:['pin busy','st-busy','Ocupado'],
+    fault:['pin fault','st-fault','Fuera de servicio'],roam:['pin roam','st-busy','Roaming']};
+
+  function stateBits(s){
+    if(s.roam && s.state!=="fault") return stByState.roam;
+    return stByState[s.state];
+  }
+  function pinIcon(s){ return s.state==="fault" ? "alert" : (s.roam? "repeat":"zap"); }
+
+  // render pins
+  const map = document.getElementById('map');
+  stations.forEach(s=>{
+    const bits = stateBits(s);
+    const b = document.createElement('button');
+    b.className = bits[0]; b.dataset.id=s.id;
+    b.style.left=s.x+'%'; b.style.top=s.y+'%';
+    b.innerHTML = `<span class="body">${ic(pinIcon(s))}</span>`;
+    b.onclick=()=>openDetalle(s.id);
+    map.appendChild(b);
+  });
+
+  // render sheet list
+  const sheet = document.getElementById('sheet');
+  stations.slice().sort((a,b)=>parseFloat(a.dist)-parseFloat(b.dist)).forEach(s=>{
+    const bits = stateBits(s);
+    let stateLabel = `<span class="pillstate ${bits[1]}">${bits[2]}</span>`;
+    if(s.state==="busy" && s.eta){ stateLabel = `<span class="pillstate st-soon">${ic('clock')} se libera ~${s.eta} min</span>`; }
+    const row = document.createElement('div');
+    row.className='stn'; row.onclick=()=>openDetalle(s.id);
+    row.innerHTML = `
+      <div class="ico">${s.roam?ic('repeat'):ic('zap')}</div>
+      <div>
+        <div class="nm">${s.name}</div>
+        <div class="meta">${s.power} · ${s.plug} · ${s.price}</div>
+      </div>
+      <div class="r"><div class="dist">${s.dist}</div>${stateLabel}</div>`;
+    sheet.appendChild(row);
+  });
+
+  function highlightPin(){
+    document.querySelectorAll('.pin').forEach(p=>p.classList.remove('sel'));
+    const p = document.querySelector('.pin[data-id="2"]'); if(p){p.classList.add('sel');}
+    setTimeout(()=>openDetalle(2), 350);
+  }
+
+  // ---------- detalle de estación ----------
+  function drow(icon,k,v){return `<div class="drow"><span class="k">${ic(icon)} ${k}</span><span class="v">${v}</span></div>`;}
+  function openDetalle(id){
+    const s = stations.find(x=>x.id===id); if(!s)return;
+    const bits = stateBits(s);
+    document.getElementById('d-name').textContent = s.name;
+    document.getElementById('d-loc').textContent = s.loc;
+    const stateColor = s.state==='avail'?'var(--ok)':s.state==='fault'?'var(--red)':'var(--byd-dk)';
+    let stateV = `<span style="color:${stateColor};display:inline-flex;align-items:center;gap:6px">${ic('activity')} ${bits[2]}</span>`;
+    let etaRow = "";
+    if(s.state==="busy" && s.eta){
+      etaRow = `<div class="drow"><span class="k">${ic('clock')} Predicción</span><span class="v" style="color:var(--amber)">Se libera en ~${s.eta} min <span class="tsoft-badge">${ic('spark')} TSOFT</span></span></div>`;
+    }
+    let body = drow('activity','Estado', stateV) + etaRow +
+      drow('plug','Enchufe', `<span class="tag">${s.plug}</span>`) +
+      drow('zap','Potencia', s.power) +
+      drow('dollar','Valor', `${s.price} <small>· tarifa dinámica</small>`) +
+      drow('clock','Horarios', s.hours) +
+      drow('map-pin','Distancia', s.dist) +
+      drow('phone','Teléfono', s.phone);
+    if(s.roam){ body += `<div class="tsoft-note">${ic('repeat')}<div><b>Red asociada (roaming)</b> — la cargás con tu misma billetera BYD. <span class="tsoft-badge">${ic('spark')} TSOFT</span></div></div>`; }
+    document.getElementById('d-body').innerHTML = body;
+
+    let acts = `<button class="btn ghost" onclick="toast('Trazando ruta a ${s.name}')">${ic('navigation')} Trazar ruta</button>`;
+    if(s.state==="fault"){
+      acts = `<button class="btn ghost block" onclick="toast('Te avisamos cuando esté operativa')">${ic('bell')} Avisarme cuando funcione</button>`;
+    } else if(s.reservable){
+      acts += `<button class="btn red" onclick="closeDetalle();toast('Reserva confirmada con garantía · 15 min')">${ic('clock')} Reservar</button>`;
+    } else if(s.state==="avail"){
+      acts += `<button class="btn primary" onclick="closeDetalle();go('cargar');startCharge()">${ic('play')} Iniciar carga</button>`;
+    } else {
+      acts += `<button class="btn primary" onclick="closeDetalle();go('cargar')">${ic('clock')} Programar carga</button>`;
+    }
+    document.getElementById('d-actions').innerHTML = acts;
+    document.getElementById('detalle').classList.add('active');
+  }
+  function closeDetalle(){document.getElementById('detalle').classList.remove('active');}
+  document.getElementById('detalle').addEventListener('click',e=>{if(e.target.id==='detalle')closeDetalle();});
+
+  // ---------- carga en vivo ----------
+  let live=null;
+  function startCharge(){
+    go('cargar');
+    document.getElementById('cargar-idle').style.display='none';
+    document.getElementById('cargar-live').style.display='block';
+    let pc=8,kwh=2.1,min=1;
+    clearInterval(live);
+    const upd=()=>{
+      document.getElementById('ring').style.setProperty('--p',pc+'%');
+      document.getElementById('ring-pc').textContent=Math.round(pc)+'%';
+      document.getElementById('l-kwh').textContent=kwh.toFixed(1);
+      document.getElementById('l-min').textContent=min;
+      document.getElementById('l-cost').textContent='$ '+Math.round(kwh*320).toLocaleString('es-AR');
+      document.getElementById('l-co2').textContent=(kwh*0.23).toFixed(1);
+    };
+    upd();
+    live=setInterval(()=>{
+      if(pc>=100){clearInterval(live);toast('Carga completa · 100%');return;}
+      pc=Math.min(100,pc+3.5); kwh+=1.6; min+=1; upd();
+    },900);
+  }
+  function stopCharge(){
+    clearInterval(live);
+    document.getElementById('cargar-live').style.display='none';
+    document.getElementById('cargar-idle').style.display='block';
+    toast('Carga finalizada · pago debitado de la billetera');
+    go('cargar');
+  }
+
+  // ---------- toast ----------
+  let toastT=null;
+  function toast(msg){
+    const t=document.getElementById('toast'); t.innerHTML=ic('check')+`<span>${msg}</span>`; t.classList.add('show');
+    clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600);
+  }
+
+  // ---------- init ----------
+  hydrate(document);
+</script>
+</body>
+</html>

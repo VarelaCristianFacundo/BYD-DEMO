@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Informe — Reunión BYD (Electromovilidad)</title>
+<style>
+  :root{
+    --brand:#d6242a;      /* TSOFT rojo */
+    --brand-2:#e2231a;
+    --ink:#2b2b2b;        /* gris carbón TSOFT */
+    --muted:#6b6b72;
+    --line:#e7e7ea;
+    --bg:#f5f5f7;
+    --card:#ffffff;
+    --accent:#fdeceb;     /* rojo muy suave */
+    --warn:#b8860b;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    line-height:1.6;-webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:820px;margin:0 auto;padding:0 18px 80px}
+  header.hero{
+    background:linear-gradient(135deg,#2b2b2b,#3d3d40);
+    color:#fff;padding:34px 18px 30px;border-bottom:4px solid var(--brand-2);
+  }
+  .hero-inner{max-width:820px;margin:0 auto}
+  .brandmark{display:inline-flex;align-items:center;gap:2px;font-weight:800;font-size:22px;
+    letter-spacing:1px;color:#fff;margin-bottom:16px}
+  .brandmark .tri{width:0;height:0;border-top:9px solid transparent;border-bottom:9px solid transparent;
+    border-left:15px solid var(--brand-2);margin-left:4px}
+  .tag{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.3);
+    padding:4px 12px;border-radius:999px;font-size:12px;letter-spacing:.5px;text-transform:uppercase;margin-bottom:14px}
+  .hero h1{margin:0 0 6px;font-size:26px;line-height:1.25}
+  .hero p{margin:2px 0;opacity:.95;font-size:14px}
+  .meta-row{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:16px;font-size:13.5px}
+  .meta-row b{font-weight:600}
+
+  section{background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:22px 22px;margin-top:18px;box-shadow:0 1px 2px rgba(20,40,60,.03)}
+  section h2{font-size:19px;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+  .num{display:inline-flex;align-items:center;justify-content:center;
+    width:28px;height:28px;border-radius:8px;background:var(--accent);color:var(--brand);
+    font-size:14px;font-weight:700;flex:none}
+  h3{font-size:15.5px;margin:18px 0 6px}
+  p{margin:8px 0}
+  .lead{font-size:16px}
+
+  .summary{margin-top:-22px;position:relative;z-index:2}
+  .summary section{border:2px solid var(--brand-2);background:#fff}
+  .summary h2{color:var(--brand)}
+  .kpis{display:flex;gap:12px;flex-wrap:wrap;margin:14px 0 6px}
+  .kpi{flex:1;min-width:120px;background:var(--accent);border-radius:10px;padding:12px 14px}
+  .kpi .big{font-size:24px;font-weight:800;color:var(--brand);line-height:1.1}
+  .kpi .lbl{font-size:12.5px;color:var(--muted)}
+  .phrase{background:#fbf1f0;border-left:4px solid var(--brand-2);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+  .phrase b{color:var(--brand)}
+
+  blockquote{margin:12px 0;padding:12px 16px;background:#fbfaf3;border-left:4px solid var(--warn);
+    border-radius:0 8px 8px 0;color:#4a4230;font-style:italic}
+  ul,ol{margin:8px 0;padding-left:22px}
+  li{margin:5px 0}
+  .callout{background:var(--accent);border-radius:10px;padding:14px 16px;margin:12px 0;border:1px solid #f6d4d2}
+
+  table{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{background:var(--accent);color:var(--brand);font-weight:700}
+  tr:last-child td{border-bottom:none}
+
+  .arch{background:#0f1720;border-radius:12px;padding:20px;margin:14px 0;color:#cfe}
+  .node{background:#152232;border:1px solid #26384d;border-radius:10px;padding:10px 14px;
+    text-align:center;margin:0 auto;max-width:340px;color:#dbeafe;font-size:14px}
+  .node .role{display:block;font-size:11.5px;color:#7fa6c9;margin-top:2px}
+  .node.us{background:#d6242a;border-color:#e2231a;color:#fff}
+  .node.us .role{color:#f8cecb}
+  .arrow{text-align:center;color:#4f6a86;font-size:12px;padding:6px 0;font-weight:600;letter-spacing:.5px}
+  .arrow .ocpp{color:#ff6a5f}
+
+  .pills{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+  .pill{border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+  .pill b{color:var(--brand)}
+  .pill.reco{border-color:var(--brand-2);background:#fdeceb}
+
+  .q{counter-reset:q;list-style:none;padding-left:0}
+  .q li{background:#fafcfb;border:1px solid var(--line);border-radius:10px;padding:12px 14px 12px 46px;
+    position:relative;margin:8px 0}
+  .q li::before{counter-increment:q;content:counter(q);position:absolute;left:12px;top:12px;
+    width:24px;height:24px;border-radius:7px;background:var(--brand);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700}
+
+  footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:26px}
+  .print-hint{font-size:12px;color:var(--muted);margin-top:6px}
+  @media(max-width:520px){.hero h1{font-size:22px}}
+  @media print{body{background:#fff}section{box-shadow:none;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-inner">
+    <span class="brandmark">TSOFT<span class="tri"></span></span>
+    <br>
+    <span class="tag">Informe interno</span>
+    <h1>Reunión BYD</h1>
+    <p>Oportunidad de partner tecnológico para la plataforma de gestión de cargadores.</p>
+    <div class="meta-row">
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+
+
+  <!-- 1 -->
+  <section>
+    <h2><span class="num">1</span> ¿Qué es OCPP?</h2>
+    <p><b>OCPP = Open Charge Point Protocol</b> ("Protocolo Abierto de Punto de Carga"). Es el idioma común que habla un cargador con la plataforma que lo administra en la nube.</p>
+    <p>Gracias a que es un <b>estándar abierto</b>, una empresa <b>no queda atada a un solo fabricante</b>: puede comprar cargadores de distintas marcas y administrarlos todos desde una misma plataforma.</p>
+    <h3>¿Qué permite hacer, en concreto?</h3>
+    <ul>
+      <li>Iniciar y detener una carga a distancia</li>
+      <li>Saber si un cargador está <b>libre, cargando o con falla</b></li>
+      <li>Medir el consumo (kWh) de cada sesión</li>
+      <li>Autenticar al usuario (tarjeta RFID / app) y cobrar la carga</li>
+      <li>Actualizar el software del cargador de forma remota</li>
+      <li>"Smart charging": repartir la energía disponible entre varios cargadores</li>
+    </ul>
+
+    <div class="arch">
+      <div class="node">App móvil / Web <span class="role">el usuario final</span></div>
+      <div class="arrow">▼</div>
+      <div class="node us">Plataforma de gestión en la nube <span class="role">acá está el software que hacemos NOSOTROS</span></div>
+      <div class="arrow">▼ &nbsp; <span class="ocpp">OCPP — el "idioma" estándar</span> &nbsp; ▼</div>
+      <div class="node">Cargador eléctrico <span class="role">hardware de un tercero (ABB, Delta, etc.)</span></div>
+      <div class="arrow">▼</div>
+      <div class="node">Auto BYD <span class="role">OCPP no lo involucra</span></div>
+    </div>
+    <div class="callout">💡 <b>Dónde entra TSOFT:</b> en la plataforma en la nube y en la app. Ahí está el valor y ahí tenemos experiencia. El cargador (hardware) lo fabrica un tercero.</div>
+  </section>
+
+  <!-- 2 -->
+  <section>
+    <h2><span class="num">2</span> ¿Qué quiere BYD? — dos escenarios a confirmar</h2>
+    <div class="pills">
+      <div class="pill"><b>Escenario A — Integraciones.</b> Los cargadores ya vienen con backend del fabricante y BYD necesita que lo <b>integremos</b> con sus sistemas, apps y dashboards.</div>
+      <div class="pill reco"><b>Escenario B — Plataforma propia. </b> Que desarrollemos <b>la plataforma completa</b> que administra la red: usuarios, estaciones, mapa, reservas, pagos, telemetría, alertas, mantenimiento, facturación y APIs.</div>
+    </div>
+  </section>
+
+  <!-- 3 -->
+  <section>
+    <h2><span class="num">3</span> ¿Por qué TSOFT encaja?</h2>
+    <p>El puente directo es <b>Axion ON</b>: ya resuelve, para combustibles, casi los mismos ladrillos que necesita una red de carga eléctrica.</p>
+    <table>
+      <tr><th>Lo que vimos en (Axion ON / bancos)</th><th>Lo que necesita una red de carga</th></tr>
+      <tr><td>Puntos físicos gestionados en tiempo real</td><td>Cargadores gestionados en tiempo real</td></tr>
+      <tr><td>App con usuarios y geolocalización de estaciones</td><td>App para encontrar y usar cargadores</td></tr>
+      <tr><td>Medios de pago y facturación</td><td>Cobro de la carga</td></tr>
+      <tr><td>Dashboards, monitoreo y alertas</td><td>Estado de la red, fallas, mantenimiento</td></tr>
+      <tr><td>Integración con múltiples sistemas vía APIs</td><td>Integración con cargadores (OCPP) y ERP</td></tr>
+      <tr><td>Escala y seguridad nivel bancario</td><td>Escalar de 4 a 70+ y seguir creciendo</td></tr>
+    </table>
+    <div class="callout">🎯 <b>Mensaje central:</b> no importa que Axion sea combustible y no electricidad — el desafío tecnológico es el mismo: <b>dispositivos distribuidos + nube en tiempo real + app + pagos + escala.</b> Eso ya lo hicimos.</div>
+  </section>
+
+  <!-- 4 -->
+  <section>
+    <h2><span class="num">4</span> La postura correcta (no vender humo)</h2>
+    <p>No conviene presentarnos como "expertos en OCPP". La postura que suma es:</p>
+    <blockquote>"Conocemos el estándar OCPP y entendemos perfectamente este tipo de arquitecturas, porque ya construimos plataformas que conectan dispositivos distribuidos con la nube, apps y pagos (Axion, bancos). Podemos trabajar tanto integrando plataformas existentes como desarrollando un backend propio compatible con OCPP."</blockquote>
+    <p>Demuestra que <b>entendemos el ecosistema</b> sin exagerar.</p>
+  </section>
+
+  <!-- 5 -->
+  <section>
+    <h2><span class="num">5</span> Preguntas para hacer en la reunión</h2>
+    <ol class="q">
+      <li>¿Los cargadores ya vienen con backend del fabricante, o buscan una <b>plataforma propia</b>?</li>
+      <li>¿Qué <b>marca</b> de cargadores usan? (ABB, Delta, Huawei, Wallbox, Autel, StarCharge, el propio BYD…)</li>
+      <li>¿Qué <b>versión de OCPP</b>? Normalmente 1.6J (la más usada) o 2.0.1 (más moderna).</li>
+      <li>¿Los 4 iniciales son de <b>uso interno</b> (flota/oficinas) o <b>de cara al público</b>? (Define si hay pagos y app de usuario final.)</li>
+      <li>¿Qué esperan de un <b>partner</b>? (Desarrollo, integración, cloud/DevOps, app, dashboards, mantenimiento.)</li>
+      <li>¿Tienen <b>fecha objetivo</b> para las 70+ posiciones? (Dimensionar el proyecto.)</li>
+    </ol>
+  </section>
+
+
+    <!-- RESUMEN CORTO -->
+  <div class="summary">
+  <section>
+    <h2>⚡ Resumen corto (leer antes de la reunión)</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="big">4</div><div class="lbl">cargadores ahora (piloto)</div></div>
+      <div class="kpi"><div class="big">70+</div><div class="lbl">posiciones planificadas</div></div>
+      <div class="kpi"><div class="big">Partner</div><div class="lbl">tecnológico, no venta puntual</div></div>
+    </div>
+    <p class="lead">BYD no busca que le vendamos un software puntual: nos evalúa como <b>posible partner tecnológico</b> para hacer crecer su red de carga de autos eléctricos. El "4 ahora y 70+ después" es un <b>piloto que quiere escalar</b> — y escalar plataformas con dispositivos + nube + app + pagos es <b>exactamente lo que hicimos en Axion ON y en bancos</b>.</p>
+
+    <div class="phrase">
+      <b>Qué es OCPP (en 1 frase):</b> es el "idioma estándar" que habla un cargador eléctrico con la plataforma que lo administra en la nube. <br>
+      <b>Analogía:</b> como la tarjeta y el posnet — cualquier tarjeta anda en cualquier posnet porque hablan un estándar común. OCPP es ese estándar, entre el <b>cargador</b> y el <b>software</b>. <br>
+      <span style="color:var(--warn)">⚠ Ojo:</span> OCPP <b>no</b> es del auto — es del cargador.
+    </div>
+
+    <div class="phrase">
+      <b>Qué querría BYD (nuestra lectura):</b> no programar el cargador (eso es hardware de un tercero), sino que <b>construyamos o evolucionemos la plataforma que administra toda la red</b>: usuarios, mapa de estaciones, estado en vivo, pagos y reportes.
+    </div>
+
+  </section>
+  </div>
+
+  <footer>
+    Documento interno de trabajo · preparado para la reunión con BYD · Viernes 11:00
+    <div class="print-hint">Tip: en la PC podés imprimir/guardar como PDF con Ctrl+P.</div>
+  </footer>
+
+</div>
+</body>
+</html>

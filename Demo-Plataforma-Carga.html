@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TSOFT · Plataforma de Gestión de Carga — Demo BYD</title>
+<style>
+  :root{
+    --bg:#0e1013;--panel:#181b20;--panel-2:#131519;--line:#2a2e35;
+    --ink:#eceef2;--muted:#9aa0aa;
+    --tsoft:#e2231a;--tsoft-dim:#b81d24;   /* identidad TSOFT (rojo) */
+    --brand:#12b866;--brand-dim:#0a6b3c;   /* verde SOLO para estado "disponible" (semáforo) */
+    --blue:#3b9dff;--amber:#f5b301;--red:#ff5a5a;--chip:#20242b;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:14px 20px;background:#1b1d22;border-bottom:3px solid var(--tsoft);flex-wrap:wrap}
+  .logo{display:flex;align-items:center;gap:12px}
+  .logo .mark{display:inline-flex;align-items:center;gap:1px;font-weight:800;font-size:20px;letter-spacing:.5px;color:#fff}
+  .logo .mark .tri{width:0;height:0;border-top:7px solid transparent;border-bottom:7px solid transparent;
+    border-left:12px solid var(--tsoft);margin-left:3px}
+  .logo b{font-size:16px;letter-spacing:.3px}
+  .logo .sub{display:block;font-size:11px;color:var(--muted);font-weight:400}
+  .demo-chip{background:#2a1c05;color:var(--amber);border:1px solid #4a3405;
+    padding:5px 12px;border-radius:999px;font-size:11.5px;letter-spacing:.4px;text-transform:uppercase}
+  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}
+
+  .wrap{max-width:1120px;margin:0 auto;padding:20px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:18px}
+  .kpi{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+  .kpi .lbl{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}
+  .kpi .val{font-size:26px;font-weight:800;margin-top:6px;font-variant-numeric:tabular-nums}
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .dot.g{background:var(--brand)} .dot.b{background:var(--blue)}
+  .dot.a{background:var(--amber)} .dot.r{background:var(--red)}
+
+  .grid{display:grid;grid-template-columns:1fr 340px;gap:18px;align-items:start}
+  .section-title{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;margin:0 0 12px}
+
+  .stations{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative;overflow:hidden}
+  .card .head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+  .card .name{font-weight:700;font-size:15px}
+  .card .loc{font-size:12px;color:var(--muted);margin-top:2px}
+  .status{font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .s-avail{background:#0c2417;color:var(--brand);border:1px solid #14432a}
+  .s-charge{background:#0a2036;color:var(--blue);border:1px solid #123a5e}
+  .s-fault{background:#2a0f0f;color:var(--red);border:1px solid #4a1616}
+  .s-offline{background:#1a2028;color:var(--muted);border:1px solid #2a3542}
+
+  .meter{margin:10px 0 4px}
+  .meter .row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:5px}
+  .meter .row b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .bar{height:8px;background:#0c141d;border-radius:999px;overflow:hidden}
+  .bar > span{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--brand-dim),var(--brand));transition:width .5s}
+  .card.charging{border-color:#123a5e;box-shadow:0 0 0 1px #123a5e inset}
+  .card.charging .bar>span{background:linear-gradient(90deg,#1667b3,var(--blue))}
+
+  .stats{display:flex;gap:16px;font-size:12.5px;color:var(--muted);margin:10px 0 12px;flex-wrap:wrap}
+  .stats b{color:var(--ink);font-variant-numeric:tabular-nums}
+  .btns{display:flex;gap:8px}
+  button{font-family:inherit;font-size:13px;font-weight:600;border-radius:9px;padding:9px 12px;
+    border:1px solid var(--line);background:var(--chip);color:var(--ink);cursor:pointer;flex:1;transition:.15s}
+  button:hover{border-color:var(--brand)}
+  button.start{background:var(--brand-dim);border-color:var(--brand);color:#eafff2}
+  button.stop{background:#2a1010;border-color:#5a1e1e;color:#ffd9d9}
+  button:disabled{opacity:.4;cursor:not-allowed}
+  .conn{position:absolute;top:0;right:0;font-size:10px;color:var(--muted);padding:6px 10px}
+
+  /* Event log */
+  .logpanel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:sticky;top:20px}
+  .log{font-family:ui-monospace,"Cascadia Code",Consolas,monospace;font-size:12px;line-height:1.55;
+    max-height:420px;overflow:auto;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:10px}
+  .log .l{padding:2px 0;border-bottom:1px solid #141d27;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .log .t{color:#5f7488}
+  .log .m{font-weight:700}
+  .m.in{color:var(--blue)} .m.out{color:var(--brand)} .m.warn{color:var(--amber)} .m.err{color:var(--red)}
+  .log .cp{color:var(--muted)}
+  .legend{font-size:11.5px;color:var(--muted);margin-top:10px;line-height:1.7}
+  .legend .m{margin-right:2px}
+
+  .banner{background:#1b1d22;border:1px solid var(--line);border-left:4px solid var(--tsoft);border-radius:14px;
+    padding:13px 16px;margin-bottom:18px;font-size:13.5px;color:#c9ced6;display:flex;gap:10px;align-items:center}
+  .banner b{color:#fff}
+  .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:22px;line-height:1.7}
+
+  @media(max-width:900px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}
+    .stations{grid-template-columns:1fr}.logpanel{position:static}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">
+    <div class="mark">TSOFT<span class="tri"></span></div>
+    <div><b>Charge Management</b><span class="sub">Plataforma de gestión de red de carga</span></div>
+  </div>
+  <span class="demo-chip">● Demo · datos simulados</span>
+  <span class="clock" id="clock">--:--:--</span>
+</div>
+
+<div class="wrap">
+
+  <div class="banner">
+    🔌 <div>Red <b>BYD · Catalinas</b> — piloto de <b>4 cargadores</b> operativos. Arquitectura preparada para escalar a <b>70+ posiciones</b>. Comunicación por <b>OCPP 1.6J</b> sobre WebSocket.</div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi"><div class="lbl"><span class="dot g"></span>Cargadores</div><div class="val" id="k-total">4</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot b"></span>Cargando</div><div class="val" id="k-charging">0</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot g"></span>Disponibles</div><div class="val" id="k-avail">0</div></div>
+    <div class="kpi"><div class="lbl"><span class="dot r"></span>Con falla</div><div class="val" id="k-fault">0</div></div>
+    <div class="kpi"><div class="lbl">⚡ Energía hoy</div><div class="val"><span id="k-energy">0.0</span><span style="font-size:14px;color:var(--muted)"> kWh</span></div></div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <p class="section-title">Estaciones de carga</p>
+      <div class="stations" id="stations"></div>
+    </div>
+
+    <div class="logpanel">
+      <p class="section-title">Actividad en tiempo real (OCPP)</p>
+      <div class="log" id="log"></div>
+      <div class="legend">
+        <span class="m out">↑ CP→Central</span> BootNotification, Heartbeat, StatusNotification, MeterValues, StopTransaction<br>
+        <span class="m in">↓ Central→CP</span> RemoteStartTransaction, RemoteStopTransaction
+      </div>
+    </div>
+  </div>
+
+
+</div>
+
+<script>
+  // ---- Estado de los cargadores (red BYD Catalinas) ----
+  const stations = [
+    {id:"BYD-CAT-01", name:"Cargador 01", loc:"Cochera P1 · DC 60 kW",  power:60, status:"available", kwh:0, session:0, target:0, id_tag:null},
+    {id:"BYD-CAT-02", name:"Cargador 02", loc:"Cochera P1 · DC 60 kW",  power:60, status:"available", kwh:0, session:0, target:0, id_tag:null},
+    {id:"BYD-CAT-03", name:"Cargador 03", loc:"Cochera P2 · AC 22 kW",  power:22, status:"available", kwh:0, session:0, target:0, id_tag:null},
+    {id:"BYD-CAT-04", name:"Cargador 04", loc:"Ingreso · AC 22 kW",     power:22, status:"available", kwh:0, session:0, target:0, id_tag:null},
+  ];
+  const tags = ["RFID-A17F","RFID-9C22","APP-USER-3391","RFID-7B0E","APP-USER-1180"];
+  let energyToday = 0;
+  let tick = 0;
+
+  const el = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2,"0");
+  // reloj simulado (arranca 11:00, avanza rápido para que el demo "respire")
+  let simMin = 11*60, simSec = 0;
+  function timeStr(){ return pad(Math.floor(simMin/60)%24)+":"+pad(simMin%60)+":"+pad(simSec); }
+
+  function logMsg(cp, dir, msg, detail, cls){
+    const box = el("log");
+    const d = document.createElement("div");
+    d.className="l";
+    d.innerHTML = `<span class="t">${timeStr()}</span> <span class="cp">${cp}</span> `+
+                  `<span class="m ${cls}">${dir} ${msg}</span>`+ (detail?` <span class="cp">${detail}</span>`:"");
+    box.prepend(d);
+    while(box.children.length>60) box.removeChild(box.lastChild);
+  }
+
+  function statusLabel(s){
+    return {available:["Disponible","s-avail","g"],charging:["Cargando","s-charge","b"],
+            faulted:["Falla","s-fault","r"],finishing:["Finalizando","s-charge","b"]}[s];
+  }
+
+  function render(){
+    const cont = el("stations"); cont.innerHTML="";
+    let charging=0,avail=0,fault=0;
+    stations.forEach((s,i)=>{
+      if(s.status==="charging"||s.status==="finishing")charging++;
+      else if(s.status==="available")avail++;
+      else if(s.status==="faulted")fault++;
+      const [lbl,cls] = statusLabel(s.status);
+      const pct = s.target>0 ? Math.min(100,(s.session/s.target)*100) : 0;
+      const isCharging = s.status==="charging"||s.status==="finishing";
+      const card = document.createElement("div");
+      card.className="card"+(isCharging?" charging":"");
+      card.innerHTML = `
+        <span class="conn">● WebSocket OCPP 1.6J</span>
+        <div class="head">
+          <div><div class="name">${s.name}</div><div class="loc">${s.id} · ${s.loc}</div></div>
+          <span class="status ${cls}">${lbl}</span>
+        </div>
+        <div class="meter">
+          <div class="row"><span>Sesión actual</span><b>${s.session.toFixed(2)} kWh</b></div>
+          <div class="bar"><span style="width:${pct}%"></span></div>
+        </div>
+        <div class="stats">
+          <span>Potencia <b>${isCharging?s.power:0} kW</b></span>
+          <span>Usuario <b>${s.id_tag||"—"}</b></span>
+          <span>Total <b>${s.kwh.toFixed(1)} kWh</b></span>
+        </div>
+        <div class="btns">
+          <button class="start" ${s.status!=="available"?"disabled":""} onclick="startCharge(${i})">▶ Iniciar carga</button>
+          <button class="stop" ${!isCharging?"disabled":""} onclick="stopCharge(${i})">■ Detener</button>
+        </div>`;
+      cont.appendChild(card);
+    });
+    el("k-charging").textContent=charging;
+    el("k-avail").textContent=avail;
+    el("k-fault").textContent=fault;
+    el("k-energy").textContent=energyToday.toFixed(1);
+  }
+
+  window.startCharge = function(i){
+    const s=stations[i]; if(s.status!=="available")return;
+    s.id_tag = tags[Math.floor((tick+i)%tags.length)];
+    logMsg(s.id,"↓","RemoteStartTransaction",`idTag=${s.id_tag}`,"in");
+    setTimeout(()=>{
+      s.status="charging"; s.session=0;
+      s.target = +(s.power/60*(6+ (i*2.5))).toFixed(1); // objetivo kWh ~ según potencia
+      logMsg(s.id,"↑","StartTransaction","Accepted","out");
+      render();
+    },500);
+  };
+
+  window.stopCharge = function(i){
+    const s=stations[i];
+    logMsg(s.id,"↓","RemoteStopTransaction","","in");
+    finishSession(i);
+  };
+
+  function finishSession(i){
+    const s=stations[i];
+    logMsg(s.id,"↑","StopTransaction",`${s.session.toFixed(2)} kWh`,"out");
+    s.kwh += s.session; s.session=0; s.target=0; s.id_tag=null;
+    s.status="available";
+    logMsg(s.id,"↑","StatusNotification","Available","out");
+    render();
+  }
+
+  // ---- Bucle de simulación ----
+  function loop(){
+    tick++;
+    // avanzar reloj simulado
+    simSec+=7; while(simSec>=60){simSec-=60;simMin++;}
+    el("clock").textContent=timeStr();
+
+    stations.forEach((s,i)=>{
+      if(s.status==="charging"){
+        const inc = s.power/60 * (0.8+Math.abs(Math.sin(tick+i))*0.5); // kWh por tick
+        s.session += inc; energyToday += inc;
+        if(tick % 3 === 0) logMsg(s.id,"↑","MeterValues",`${s.session.toFixed(2)} kWh`,"out");
+        if(s.session >= s.target){ s.status="finishing"; }
+      } else if(s.status==="finishing"){
+        finishSession(i);
+      }
+      // heartbeat periódico
+      if(tick % 6 === (i%6)) logMsg(s.id,"↑","Heartbeat","","out");
+    });
+
+    // falla ocasional simulada y recuperación
+    if(tick===14){ stations[2].status="faulted"; stations[2].id_tag=null; stations[2].session=0; stations[2].target=0;
+      logMsg(stations[2].id,"↑","StatusNotification","Faulted · ConnectorLockFailure","err"); }
+    if(tick===22 && stations[2].status==="faulted"){ stations[2].status="available";
+      logMsg(stations[2].id,"↑","StatusNotification","Available (recuperado)","out"); }
+
+    render();
+  }
+
+  // ---- Boot inicial ----
+  stations.forEach((s,i)=> setTimeout(()=>{
+    logMsg(s.id,"↑","BootNotification",`vendor=BYD model=CAT-${pad(i+1)}`,"out");
+    logMsg(s.id,"↑","StatusNotification","Available","out");
+  }, 250*i));
+
+  // arrancar una carga de ejemplo automáticamente para que se vea "vivo"
+  setTimeout(()=>startCharge(0), 1400);
+  setTimeout(()=>startCharge(3), 2600);
+
+  render();
+  setInterval(loop, 1600);
+</script>
+</body>
+</html>
