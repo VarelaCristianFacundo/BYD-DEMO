@@ -252,6 +252,45 @@
   .toast .ic{font-size:16px;color:#5bd6a0}
   .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+  /* ---------- AI assistant ---------- */
+  .ai-fab{position:absolute;right:16px;bottom:96px;width:52px;height:52px;border-radius:50%;
+    background:linear-gradient(135deg,var(--tsoft),var(--tsoft-dim));color:#fff;border:none;
+    display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer;z-index:65;
+    box-shadow:0 10px 22px rgba(226,35,26,.45)}
+  .ai-fab .pulse{position:absolute;inset:-6px;border-radius:50%;border:2px solid var(--tsoft);opacity:.55;animation:aipulse 2.4s infinite}
+  @keyframes aipulse{0%{transform:scale(.82);opacity:.55}100%{transform:scale(1.4);opacity:0}}
+
+  .ai-modal{display:flex;flex-direction:column;height:88%;padding-bottom:12px}
+  .ai-head{display:flex;align-items:center;gap:12px;margin-bottom:10px;padding-right:26px}
+  .ai-avatar{width:40px;height:40px;border-radius:12px;flex:none;
+    background:linear-gradient(135deg,var(--tsoft),var(--tsoft-dim));color:#fff;
+    display:flex;align-items:center;justify-content:center;font-size:19px}
+  .ai-head .t{font-size:15.5px;font-weight:800;color:var(--ink)}
+  .ai-head .s{font-size:12px;color:var(--ok);display:flex;align-items:center;gap:5px}
+  .ai-head .s .d{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+
+  .ai-chat{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:10px;padding:4px 2px 12px}
+  .bubble{max-width:84%;padding:10px 13px;border-radius:16px;font-size:13.5px;line-height:1.5}
+  .bubble.bot{background:var(--app-2);color:var(--ink);border-bottom-left-radius:4px;align-self:flex-start}
+  .bubble.user{background:var(--byd);color:#fff;border-bottom-right-radius:4px;align-self:flex-end}
+  .actbtn{display:inline-flex;align-items:center;gap:6px;margin-top:9px;background:#fff;border:1.5px solid var(--byd);
+    color:var(--byd-dk);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+  .typing{display:flex;gap:4px;align-self:flex-start;background:var(--app-2);padding:13px 15px;
+    border-radius:16px;border-bottom-left-radius:4px}
+  .typing span{width:6px;height:6px;border-radius:50%;background:var(--muted);display:inline-block;
+    animation:aiblink 1.2s infinite}
+  .typing span:nth-child(2){animation-delay:.2s} .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes aiblink{0%,80%,100%{opacity:.3;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
+
+  .ai-quick{display:flex;flex-wrap:wrap;gap:8px;padding:0 2px 10px;flex:none}
+  .ai-quick .chip{background:#fff}
+  .ai-inputrow{display:flex;gap:8px;flex:none;align-items:center}
+  .ai-input{flex:1;background:var(--app-2);border:none;border-radius:999px;padding:12px 16px;
+    font-size:14px;font-family:inherit;color:var(--ink)}
+  .ai-input:focus{outline:2px solid var(--byd)}
+  .ai-send{width:42px;height:42px;border-radius:50%;background:var(--byd);color:#fff;border:none;
+    display:flex;align-items:center;justify-content:center;flex:none;cursor:pointer;font-size:16px}
+
   /* ---------- side panel (para la reunión) ---------- */
   .side{position:sticky;top:24px}
   .side h1{font-size:17px;margin:0 0 4px;color:#fff}
@@ -515,6 +554,39 @@
 
       <div class="toast" id="toast"></div>
 
+      <!-- AI assistant -->
+      <button class="ai-fab" onclick="openAI()" aria-label="Asistente IA">
+        <span class="pulse"></span>
+        <span class="ic" data-ic="message-circle"></span>
+      </button>
+
+      <div class="overlay" id="asistente">
+        <div class="modal ai-modal">
+          <div class="grip"></div>
+          <button class="iconbtn x" onclick="closeAI()"><span class="ic" data-ic="x"></span></button>
+          <div class="ai-head">
+            <div class="ai-avatar"><span class="ic" data-ic="spark"></span></div>
+            <div>
+              <div class="t">Asistente TSOFT</div>
+              <div class="s"><span class="d"></span>Disponible 24 h · respuestas al instante</div>
+            </div>
+          </div>
+
+          <div class="ai-chat" id="ai-chat"></div>
+
+          <div class="ai-quick" id="ai-quick">
+            <button class="chip" onclick="askAI('cercana')">Llevame a mi estación más cercana</button>
+            <button class="chip" onclick="askAI('libera')">¿Cuándo se libera la próxima?</button>
+            <button class="chip" onclick="askAI('pago')">¿Cómo pago la carga?</button>
+          </div>
+
+          <div class="ai-inputrow">
+            <input id="ai-input" class="ai-input" placeholder="Escribí tu consulta…" onkeydown="if(event.key==='Enter')sendAI()">
+            <button class="ai-send" onclick="sendAI()"><span class="ic" data-ic="send"></span></button>
+          </div>
+        </div>
+      </div>
+
       <!-- bottom nav -->
       <div class="nav">
         <button data-t="estaciones" class="on" onclick="go('estaciones')"><span class="i ic" data-ic="map-pin"></span>Estaciones</button>
@@ -532,7 +604,7 @@
   <aside class="side">
     <h1>App de conductor — versión TSOFT</h1>
     <p class="lede">Misma experiencia que la BYD Recharge que ya conocen (mapa, estaciones, carga en vivo, pagos)…
-      con <b style="color:#fff">3 diferenciales</b> encima. Tocá cada uno para verlo en el teléfono.</p>
+      con <b style="color:#fff">4 diferenciales</b> encima. Tocá cada uno para verlo en el teléfono.</p>
 
     <div class="imp" onclick="go('estaciones');highlightPin()">
       <div class="h"><span class="n">1</span> Disponibilidad predictiva</div>
@@ -548,6 +620,11 @@
       <div class="h"><span class="n">3</span> Interoperabilidad / roaming</div>
       <p>Una sola billetera para cargar en <b>redes de terceros</b> (eMSP) + monitoreo de <b>uptime/SLA</b> de la red.</p>
       <span class="go">Ver en Perfil <span class="ic" data-ic="arrow-right"></span></span>
+    </div>
+    <div class="imp" onclick="openAI()">
+      <div class="h"><span class="n">4</span> Asistente con IA</div>
+      <p>Resuelve al instante <b>"llevame a la estación más cercana"</b> o <b>"¿cuándo se libera la próxima?"</b>. Hoy BYD Recharge solo ofrece soporte humano (call center, WhatsApp, email).</p>
+      <span class="go">Abrir asistente <span class="ic" data-ic="arrow-right"></span></span>
     </div>
 
     <p class="foot">Demo conceptual · datos simulados · sin relación oficial con BYD.<br>
@@ -591,7 +668,9 @@
     file:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="14" y2="17"/>',
     plug:'<path d="M12 22v-5"/><path d="M9 8V2"/><path d="M15 8V2"/><path d="M18 8v3a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5V8Z"/>',
     spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4" /><path d="M12 8l1.2 2.8L16 12l-2.8 1.2L12 16l-1.2-2.8L8 12l2.8-1.2z" fill="currentColor" stroke="none"/>',
-    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>'
+    plus:'<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+    'message-circle':'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+    send:'<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'
   };
   function svg(name){return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="1em" height="1em">${ICONS[name]||''}</svg>`;}
   function ic(name){return `<span class="ic">${svg(name)}</span>`;}
@@ -734,6 +813,81 @@
     const t=document.getElementById('toast'); t.innerHTML=ic('check')+`<span>${msg}</span>`; t.classList.add('show');
     clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('show'),2600);
   }
+
+  // ---------- asistente IA ----------
+  function nearestAvailable(){
+    return stations.filter(s=>s.state==='avail').sort((a,b)=>parseFloat(a.dist)-parseFloat(b.dist))[0];
+  }
+  function soonestFree(){
+    return stations.filter(s=>s.state==='busy' && s.eta).sort((a,b)=>a.eta-b.eta)[0];
+  }
+  function escapeHtml(s){
+    return s.replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function addBubble(html, who){
+    const chat = document.getElementById('ai-chat');
+    const b = document.createElement('div'); b.className = 'bubble '+who; b.innerHTML = html;
+    chat.appendChild(b); chat.scrollTop = chat.scrollHeight;
+  }
+  function showTyping(){
+    const chat = document.getElementById('ai-chat');
+    const t = document.createElement('div'); t.className='typing'; t.id='ai-typing';
+    t.innerHTML = '<span></span><span></span><span></span>';
+    chat.appendChild(t); chat.scrollTop = chat.scrollHeight;
+  }
+  function hideTyping(){ const t=document.getElementById('ai-typing'); if(t) t.remove(); }
+  function botReply(html, delay){
+    showTyping();
+    setTimeout(()=>{ hideTyping(); addBubble(html,'bot'); }, delay||850);
+  }
+  function replyFor(topic){
+    if(topic==='cercana'){
+      const s = nearestAvailable();
+      return `<b>${s.name}</b> está a ${s.dist} y está <b style="color:var(--ok)">disponible</b> ahora mismo (${s.power}).`+
+        `<br><button class="actbtn" onclick="closeAI();toast('Trazando ruta a ${s.name}')">${ic('navigation')} Trazar ruta</button>`;
+    }
+    if(topic==='libera'){
+      const s = soonestFree();
+      return `<b>${s.name}</b> se libera en <b style="color:var(--amber)">~${s.eta} min</b>. ¿Querés que te reserve el turno?`+
+        `<br><button class="actbtn" onclick="closeAI();toast('Reserva confirmada con garantía · 15 min')">${ic('clock')} Reservar turno</button>`;
+    }
+    if(topic==='pago'){
+      return `Podés pagar con <b>Mercado Pago</b>, tarjeta guardada o el saldo de tu billetera. Se cobra automático al finalizar la carga.`+
+        `<br><button class="actbtn" onclick="closeAI();go('perfil')">${ic('wallet')} Ver billetera</button>`;
+    }
+    return `No tengo una respuesta exacta para eso, pero te puedo pasar con soporte humano al instante.`+
+      `<br><button class="actbtn" onclick="toast('Te conectamos con soporte por WhatsApp')">${ic('message-circle')} Hablar con soporte</button>`;
+  }
+  function detectTopic(text){
+    const low = text.toLowerCase();
+    if(/cerca/.test(low)) return 'cercana';
+    if(/libera|disponib|espera|cu[aá]ndo/.test(low)) return 'libera';
+    if(/pag|tarjeta|mercado ?pago|precio|costo/.test(low)) return 'pago';
+    return null;
+  }
+  function askAI(topic){
+    const labels = {cercana:'Llevame a mi estación más cercana', libera:'¿Cuándo se libera la próxima estación?', pago:'¿Cómo pago la carga?'};
+    addBubble(escapeHtml(labels[topic]),'user');
+    document.getElementById('ai-quick').style.display='none';
+    botReply(replyFor(topic));
+  }
+  function sendAI(){
+    const inp = document.getElementById('ai-input');
+    const val = inp.value.trim(); if(!val) return;
+    addBubble(escapeHtml(val),'user'); inp.value='';
+    document.getElementById('ai-quick').style.display='none';
+    botReply(replyFor(detectTopic(val)));
+  }
+  function openAI(){
+    const chat = document.getElementById('ai-chat');
+    if(!chat.dataset.init){
+      chat.dataset.init='1';
+      addBubble('¡Hola! Soy el asistente de carga. Puedo ubicarte la estación más cercana, avisarte cuándo se libera una ocupada, o resolver dudas de pago. ¿En qué te ayudo?','bot');
+    }
+    document.getElementById('asistente').classList.add('active');
+  }
+  function closeAI(){ document.getElementById('asistente').classList.remove('active'); }
+  document.getElementById('asistente').addEventListener('click', e=>{ if(e.target.id==='asistente') closeAI(); });
 
   // ---------- init ----------
   hydrate(document);
